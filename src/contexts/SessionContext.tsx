@@ -12,6 +12,7 @@ import {
   readRefresh,
   renewSession,
   signOutEverywhere,
+  userWithoutNetwork,
 } from "../utils/auth/session";
 
 interface SessionValue {
@@ -72,6 +73,10 @@ export function SessionProvider({
         const r = await renewSession(authUrl);
         if (cancelado) return;
         if (r.ok) resolved = r.user;
+        // Sin red (el almacen): se sigue dentro con el token guardado y
+        // keepSessionAlive renueva en cuanto haya cobertura. Mandar al acceso
+        // sin red era una pantalla muerta hasta volver arriba.
+        else if (r.reason === "no-disponible") resolved = userWithoutNetwork();
       }
       // Con token pero sin refresh (vino de otra aplicacion, o de una sesion
       // recordada de antes): se pide una sesion con refresh. Si el modulo de

@@ -53,6 +53,8 @@ export {
   // 0.25: los enlaces a otras aplicaciones pasan por el acceso si la sesion es corta
   configureAuthUrl,
   relinkWithSession,
+  // 0.26: sin red, quien tiene refresh sigue dentro con su token caducado
+  userWithoutNetwork,
 } from "./utils/auth/session";
 export type { TokenStore, RenewResult } from "./utils/auth/session";
 export { decodeToken, toAuthenticatedUser, isExpired } from "./utils/auth/jwt";

@@ -226,6 +226,20 @@ export function currentUser(): AuthenticatedUser | null {
 }
 
 /**
+ * Quien esta dentro aunque el token haya caducado, para cuando no se puede
+ * renovar por falta de red (0.26, 20/11/2026). En el almacen de Dos x Dos no hay
+ * cobertura: sin esto, abrir la aplicacion alli con el token caducado mandaba al
+ * acceso, que tampoco carga sin red, y la jornada se quedaba en una pantalla
+ * muerta. Solo con refresh: la sesion sigue viva para auth-service y se renovara
+ * en cuanto vuelva la red; si entonces resulta cerrada, se va al acceso.
+ */
+export function userWithoutNetwork(): AuthenticatedUser | null {
+  const token = readToken();
+  if (!token || !readRefresh() || !decodeToken(token)) return null;
+  return toAuthenticatedUser(token);
+}
+
+/**
  * Cuantos milisegundos le quedan al token guardado; 0 si no hay o ya caduco.
  * Con la caducidad apuntada al guardarlo (este reloj); si no la hay, con el
  * `exp` del token (el reloj del servidor).
