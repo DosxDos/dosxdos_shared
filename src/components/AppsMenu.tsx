@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { visibleApps } from "../utils/apps";
 import { groupByCategory, shouldLabelGroups } from "../utils/categories";
 import { useSession } from "../hooks/useSession";
@@ -35,8 +36,21 @@ export function AppsMenu({ appId, appNombre }: {
 } = {}) {
   const Link = useLinkComponent();
   const { user } = useSession();
-  const { modules } = useModules();
+  const { modules, isLoading, hasFailed } = useModules();
   const panel = usePanel<HTMLDivElement, HTMLButtonElement>();
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  // En escritorio el panel cuelga del borde derecho del boton. Si el boton no
+  // esta pegado a la derecha (una tableta, una barra con mas cosas), el panel
+  // se saldria por la izquierda: se corre lo justo para quedar a 16 px dentro.
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    const box = panel.containerRef.current;
+    if (!panel.isMounted || !sheet || !box || window.innerWidth < 768) return;
+    // offsetWidth y no getBoundingClientRect: el panel entra escalado y la caja medida a mitad es mas estrecha.
+    const left = box.getBoundingClientRect().right - sheet.offsetWidth;
+    sheet.style.right = left < 16 ? `${left - 16}px` : "0px";
+  }, [panel.isMounted, panel.containerRef]);
   // Solo en movil hace falta bloquear la pagina: la hoja la tapa entera.
   useBodyLock(panel.isOpen && typeof window !== "undefined" && window.innerWidth < 768);
 
@@ -55,6 +69,8 @@ export function AppsMenu({ appId, appNombre }: {
   const reloj = visibles.find((app) => app.id === "reloj-laboral" && !app.comingSoon);
   const incidencias = visibles.find((app) => app.id === "incidencias" && !app.comingSoon);
   const withLabels = shouldLabelGroups(groups) || externas.length > 0;
+  // Nada que enseñar (y ya se pregunto): se dice, en vez de un panel en blanco.
+  const vacio = !isLoading && !reloj && !incidencias && groups.length === 0 && externas.length === 0;
 
   return (
     <div ref={panel.containerRef} className="md:relative">
@@ -77,12 +93,13 @@ export function AppsMenu({ appId, appNombre }: {
             className="dxd-scrim fixed inset-0 z-dropdown bg-primary/50 backdrop-blur-[2px] md:hidden"
           />
           <div
+            ref={sheetRef}
             id="apps-menu"
             role="dialog"
             aria-label="Aplicaciones"
             data-closing={panel.isClosing ? "" : undefined}
             data-lenis-prevent
-            className="dxd-sheet fixed inset-x-0 bottom-0 z-dropdown flex max-h-[88dvh] flex-col rounded-t-2xl bg-white shadow-2xl md:dxd-pop md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-[calc(100%+0.75rem)] md:max-h-[calc(100dvh-9rem)] md:w-[min(92vw,54rem)] md:origin-top-right md:rounded-xl md:shadow-[0_24px_60px_-20px_rgba(40,21,40,0.45)] md:ring-1 md:ring-primary/8"
+            className={`dxd-sheet fixed inset-x-0 bottom-0 z-dropdown flex max-h-[88dvh] flex-col rounded-t-2xl bg-white shadow-2xl md:dxd-pop md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-[calc(100%+0.75rem)] md:max-h-[calc(100dvh-9rem)] ${vacio ? "md:w-[20rem]" : "md:w-[min(92vw,54rem)]"} md:origin-top-right md:rounded-xl md:shadow-[0_24px_60px_-20px_rgba(40,21,40,0.45)] md:ring-1 md:ring-primary/8`}
           >
             {/* El asa de la hoja, solo en movil: dice "esto se puede cerrar". */}
             <div className="flex items-center justify-between px-5 pb-1 pt-3 md:hidden">
@@ -124,6 +141,12 @@ export function AppsMenu({ appId, appNombre }: {
                   )}
                 </div>
               </section>
+              )}
+
+              {vacio && (
+                <p className="px-3 py-4 text-body text-primary/60">
+                  {hasFailed ? "No se pudieron cargar las aplicaciones. Vuelve a abrir el menú en un momento." : "No tienes otras aplicaciones."}
+                </p>
               )}
 
               {groups.map((group) => (

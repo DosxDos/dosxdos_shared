@@ -95,12 +95,12 @@ function AppHeaderBase({ appName, perfilHref, portalUrl, children, incidenciasUr
             )}
 
             {/* El nombre de la aplicacion SIEMPRE, tambien en movil: es lo que
-                dice en cual se esta. La fecha solo desde tablet, donde cabe. No
+                dice en cual se esta. La fecha solo desde escritorio: en una tableta partia el titulo en dos lineas. No
                 es un h1: la barra sale en todas las paginas y el h1 es el
                 titulo de cada una. */}
             <div className="min-w-0">
-              <p className="title-section truncate text-secondary">{appName}</p>
-              <p className="mt-1 hidden text-body font-medium text-secondary md:block">{todayLabel()}</p>
+              <p className="title-section truncate whitespace-nowrap text-secondary">{appName}</p>
+              <p className="mt-1 hidden whitespace-nowrap text-body font-medium text-secondary lg:block">{todayLabel()}</p>
             </div>
           </div>
 

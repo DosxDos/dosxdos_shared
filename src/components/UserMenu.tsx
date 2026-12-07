@@ -49,7 +49,7 @@ export function UserMenu({ perfilHref, incidenciasUrl, appId, appNombre }: {
         aria-controls="user-menu"
         aria-label={`Menú de ${displayName(user)}`}
         data-open={panel.isOpen ? "" : undefined}
-        className="dxd-control dxd-pill flex items-center rounded-full text-secondary keyboard-focus-ring-inverse md:h-12 md:gap-3 md:bg-secondary/10 md:pr-5 md:hover:bg-secondary/15"
+        className="dxd-control dxd-pill flex items-center rounded-full text-secondary keyboard-focus-ring-inverse md:h-12 lg:gap-3 lg:bg-secondary/10 lg:pr-5 lg:hover:bg-secondary/15"
       >
         <span
           aria-hidden="true"
@@ -62,9 +62,10 @@ export function UserMenu({ perfilHref, incidenciasUrl, appId, appNombre }: {
             initials(user)
           )}
         </span>
-        <span className="hidden max-w-[200px] truncate text-body font-semibold md:block">{displayName(user)}</span>
+        {/* El nombre solo desde escritorio: en una tableta la barra no da para el titulo, la fecha y el nombre. */}
+        <span className="hidden max-w-[200px] truncate text-body font-semibold lg:block">{displayName(user)}</span>
         <IconChevronDown
-          className={`hidden h-4 w-4 shrink-0 text-secondary/60 transition-transform duration-300 [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] md:block ${panel.isOpen ? "rotate-180" : ""}`}
+          className={`hidden h-4 w-4 shrink-0 text-secondary/60 transition-transform duration-300 [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] lg:block ${panel.isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
