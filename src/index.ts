@@ -36,6 +36,7 @@ export {
   clearToken,
   currentUser,
   withSessionToken,
+  canCarrySessionToken,
   configureTokenStore,
   localStorageStore,
   sessionStorageStore,

@@ -43,8 +43,10 @@ function porDia(avisos: readonly AvisoDelHistorial[]) {
 }
 
 /**
- * A donde lleva un aviso. A otra aplicacion, con el token (la sesion se
- * guarda por origen); a esta misma, sin el, que ya hay sesion.
+ * A donde lleva un aviso. A otra aplicacion de los modulos, con el token (la
+ * sesion se guarda por origen); a esta misma, sin el, que ya hay sesion; a
+ * cualquier otro sitio, sin el: `withSessionToken` solo lo pone en
+ * dospordosgrupoimagen.com y en localhost.
  */
 function enlaceDe(url: string): string {
   try {

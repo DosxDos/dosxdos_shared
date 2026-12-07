@@ -225,6 +225,23 @@ export function currentUser(): AuthenticatedUser | null {
   return toAuthenticatedUser(token);
 }
 
+/** El dominio de los modulos: solo sus aplicaciones reciben el token. */
+const DOMINIO_DE_LOS_MODULOS = "dospordosgrupoimagen.com";
+const LOCALES = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * Si a esta direccion se le puede dar el token: una aplicacion de los modulos
+ * (https en dospordosgrupoimagen.com o un subdominio suyo) o una copia local
+ * (localhost, en desarrollo). A cualquier otro sitio —Zoho, Notion, o una URL
+ * que alguien colara en un aviso— el token le daria la sesion de la persona.
+ */
+export function canCarrySessionToken(url: URL): boolean {
+  if (url.username || url.password) return false;
+  const host = url.hostname.toLowerCase();
+  if (LOCALES.has(host)) return url.protocol === "http:" || url.protocol === "https:";
+  return url.protocol === "https:" && (host === DOMINIO_DE_LOS_MODULOS || host.endsWith(`.${DOMINIO_DE_LOS_MODULOS}`));
+}
+
 /**
  * Quien esta dentro aunque el token haya caducado, para cuando no se puede
  * renovar por falta de red (0.26, 20/11/2026). En el almacen de Dos x Dos no hay
@@ -486,6 +503,9 @@ export function configureAuthUrl(url: string): void {
  *
  * Sin refresh, como siempre: el token de aqui en el fragmento. Solo el token:
  * el refresh es de esta aplicacion; la otra pedira el suyo al modulo de acceso.
+ *
+ * Solo a las aplicaciones de los modulos (`canCarrySessionToken`): cualquier
+ * otra URL se devuelve tal cual, sin token.
  */
 export function withSessionToken(url: string): string {
   // Una ruta del propio portal no necesita token: la sesion ya esta aqui.
@@ -497,6 +517,7 @@ export function withSessionToken(url: string): string {
 
   try {
     const target = new URL(url);
+    if (!canCarrySessionToken(target)) return url;
     const propio = typeof window !== "undefined" && target.origin === window.location.origin;
     if (!propio && authUrlConocida && readRefresh()) {
       return `${authUrlConocida}/?returnUrl=${encodeURIComponent(target.toString())}`;
