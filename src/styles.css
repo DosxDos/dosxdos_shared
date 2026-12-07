@@ -263,3 +263,8 @@
   color: var(--color-primary, #281528); letter-spacing: 0.24em;
 }
 @media (prefers-reduced-motion: reduce) { .dxd-credit-mark { transition: color 220ms ease; } }
+
+/* El fondo de pagina: el gris suave de las aplicaciones (07/12/2026). Lo pone
+   el `--color-bg` de cada una —el area de clientes lo tiene en blanco— y, si
+   una no lo define, el gris suave de la casa. */
+:where(.dxd-ground) { background-color: var(--color-bg, #f1f4f3); }

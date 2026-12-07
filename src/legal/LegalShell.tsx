@@ -60,7 +60,7 @@ export function LegalShell({
         Saltar al contenido
       </a>
 
-      <div className="flex min-h-screen flex-col bg-secondary">
+      <div className="dxd-ground flex min-h-screen flex-col">
         {header}
 
         <main id="main-content" className="flex-1 outline-none">
