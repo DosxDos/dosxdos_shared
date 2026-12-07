@@ -53,8 +53,15 @@ export function SessionProvider({
   const alAcceso = useCallback(() => {
     // `replace` y no `assign` para que el boton de atras no devuelva a una
     // pantalla vacia en bucle.
-    const returnUrl = encodeURIComponent(siteUrl);
-    window.location.replace(`${authUrl}/?returnUrl=${returnUrl}`);
+    // Back to the page that was asked for, not the home: a link to one line in
+    // fotos-ot ended on /ots after logging in. Only a path of this same site.
+    let destino = siteUrl;
+    try {
+      destino = new URL(window.location.pathname + window.location.search, siteUrl).href;
+    } catch {
+      destino = siteUrl;
+    }
+    window.location.replace(`${authUrl}/?returnUrl=${encodeURIComponent(destino)}`);
   }, [authUrl, siteUrl]);
 
   useEffect(() => {
